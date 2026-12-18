@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Powder Day Map</title>
+<meta name="description" content="Live snow depth and 3-day snowfall forecast at the world's major ski resorts.">
+<meta name="theme-color" content="#f8f2e7">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;600;800&display=swap" onload="this.rel='stylesheet'">
+
+<link rel="preload" as="style" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""
+      onload="this.rel='stylesheet'">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+
+<header class="top">
+  <h1>Powder Day Map</h1>
+  <p class="tag">Live snow depth &amp; next&nbsp;3&nbsp;days of snowfall at the world’s big resorts. Tap a marker.</p>
+  <div class="legend" aria-label="Legend">
+    <span class="chip"><span class="dot good" aria-hidden="true">🎿</span> Great powder</span>
+    <span class="chip"><span class="dot okay" aria-hidden="true">🎿</span> Decent</span>
+    <span class="chip"><span class="dot poor" aria-hidden="true">🎿</span> Poor</span>
+  </div>
+  <p class="legend-note">Great = lots of new snow or a deep base · Poor = thin snow and little coming</p>
+</header>
+
+<div id="status" class="status" hidden></div>
+
+<div id="map" role="application" aria-label="World map of ski resorts with snow conditions"></div>
+
+<script>
+/* Load Leaflet and the app only after the window "load" event, so an
+   unreachable or slow CDN can never block the page from finishing loading. */
+function bootPowderDay() {
+  var s = document.createElement("script");
+  s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+  s.integrity = "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";
+  s.crossOrigin = "";
+  s.onload = function () {
+    var a = document.createElement("script");
+    a.src = "app.js";
+    document.head.appendChild(a);
+  };
+  document.head.appendChild(s);
+}
+if (document.readyState === "complete") bootPowderDay();
+else window.addEventListener("load", bootPowderDay);
+</script>
+</body>
+</html>
