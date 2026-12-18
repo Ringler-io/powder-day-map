@@ -110,6 +110,47 @@ const markers = RESORTS.map((r) => {
   return m;
 });
 
+/* Markers whose true positions land too close together at the current zoom
+   are nudged apart in screen space (38px between centres, so each 34px
+   marker is individually tappable). Zoomed in, they settle back on their
+   real coordinates. */
+const MIN_MARKER_PX = 38;
+
+function spreadMarkers() {
+  const pts = RESORTS.map((r, i) => {
+    const p = map.latLngToLayerPoint([r.lat, r.lon]);
+    return { i, x: p.x, y: p.y };
+  });
+  for (let iter = 0; iter < 120; iter++) {
+    let moved = false;
+    for (let a = 0; a < pts.length; a++) {
+      for (let b = a + 1; b < pts.length; b++) {
+        const A = pts[a], B = pts[b];
+        let dx = B.x - A.x, dy = B.y - A.y;
+        let d = Math.sqrt(dx * dx + dy * dy);
+        if (d >= MIN_MARKER_PX) continue;
+        if (d < 0.001) {
+          // exactly coincident: push along a deterministic spread direction
+          const ang = a * 2.399963 + b * 0.7;
+          dx = Math.cos(ang); dy = Math.sin(ang); d = 1;
+        }
+        const push = (MIN_MARKER_PX - d) / 2 + 0.5;
+        const ux = dx / d, uy = dy / d;
+        A.x -= ux * push; A.y -= uy * push;
+        B.x += ux * push; B.y += uy * push;
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  pts.forEach((p) => {
+    markers[p.i].setLatLng(map.layerPointToLatLng(L.point(p.x, p.y)));
+  });
+}
+
+spreadMarkers();
+map.on("zoomend", spreadMarkers);
+
 function makePopup(r, data) {
   const wrap = document.createElement("div");
 
@@ -199,7 +240,7 @@ function fmtSnow(cm) {
 
 /* ---------- data ---------- */
 
-const CACHE_KEY = "powder-day-map-v2";
+const CACHE_KEY = "powder-day-map-v3"; // v3: dates now formatted in the resort's timezone
 let latestData = null;
 
 function buildUrl() {
@@ -229,9 +270,13 @@ function parseLocation(loc) {
 
   const snow3Cm = loc.daily.snowfall_sum.reduce((a, b) => a + (b || 0), 0);
 
+  // Daily entries are midnight at the resort, returned as UTC unix seconds.
+  // Shift by the resort's UTC offset and format in UTC so the date shown is
+  // the resort's calendar date, not the visitor's.
+  const utcOffset = loc.utc_offset_seconds || 0;
   const fmtDate = (unixSec) => {
-    const d = new Date(unixSec * 1000);
-    return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    const d = new Date((unixSec + utcOffset) * 1000);
+    return d.toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
   };
 
   const cur = loc.current || {};
@@ -420,6 +465,10 @@ function closeResults() {
 }
 
 function showResults() {
+  if (!searchEl.value.trim()) {
+    closeResults();
+    return;
+  }
   const idxs = findMatches(searchEl.value);
   resultsEl.innerHTML = "";
   if (!idxs.length) {
