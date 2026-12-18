@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img"
+     aria-label="Powder Day Map — a world map with coloured ski markers showing snow conditions">
+  <title>Powder Day Map</title>
+
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef6fb"/>
+      <stop offset="1" stop-color="#d8e8f2"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf6ec"/>
+      <stop offset="1" stop-color="#f8f2e7"/>
+    </linearGradient>
+    <style>
+      .serif { font-family: Georgia, "Times New Roman", serif; }
+      .sans  { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+      .emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+    </style>
+  </defs>
+
+  <!-- ocean -->
+  <rect width="1200" height="630" fill="url(#sky)"/>
+
+  <!-- graticule -->
+  <g stroke="#ffffff" stroke-width="1.5" opacity=".55">
+    <path d="M0 220H1200M0 300H1200M0 380H1200M0 460H1200M0 540H1200"/>
+    <path d="M200 150V630M400 150V630M600 150V630M800 150V630M1000 150V630"/>
+  </g>
+
+  <!-- stylised landmasses (equirectangular, squashed to fit under the title band) -->
+  <g transform="translate(0,150) scale(1,0.76)" fill="#f4f8f6" stroke="#c9d8d2" stroke-width="2.4"
+     stroke-linejoin="round">
+    <!-- Greenland -->
+    <path d="M450 105 533 70 533 28 400 28 417 70Z"/>
+    <!-- North America -->
+    <path d="M40 88 133 70 200 63 283 60 333 70 400 112 383 158 350 182 327 228 277 252 250 245 217 210
+             183 175 183 147 150 112 100 105Z"/>
+    <!-- South America -->
+    <path d="M330 287 367 280 400 298 433 315 483 333 473 368 440 403 407 438 393 473 367 501 350 473
+             360 427 340 378 330 333Z"/>
+    <!-- Africa -->
+    <path d="M543 263 600 245 650 203 707 207 743 273 770 273 733 333 717 385 683 434 660 434 640 378
+             630 319 617 298 573 301Z"/>
+    <!-- Eurasia -->
+    <path d="M567 165 607 137 627 105 667 70 750 67 833 60 933 49 1033 63 1133 77 1193 84 1150 112
+             1067 147 1033 165 1007 203 960 252 933 280 910 245 867 245 833 231 793 228 760 210 750 175
+             693 189 640 161Z"/>
+    <!-- Australia -->
+    <path d="M977 392 1033 357 1073 354 1100 392 1110 413 1100 445 1067 448 1033 427 983 434Z"/>
+    <!-- New Zealand -->
+    <path d="M1158 441 1172 452 1176 470 1166 466 1152 452Z"/>
+    <path d="M1166 476 1180 487 1174 500 1160 489Z"/>
+  </g>
+
+  <!-- drifted snow along the coasts -->
+  <g fill="#ffffff" opacity=".85">
+    <circle cx="205" cy="246" r="7"/><circle cx="233" cy="240" r="5"/>
+    <circle cx="640" cy="252" r="6"/><circle cx="665" cy="246" r="4.5"/>
+    <circle cx="1050" cy="262" r="6"/><circle cx="1086" cy="258" r="4.5"/>
+  </g>
+
+  <!-- resort markers -->
+  <g class="emoji" font-size="20" text-anchor="middle">
+    <g>
+      <circle cx="190" cy="256" r="21" fill="#2e7d32" stroke="#fff" stroke-width="4"/>
+      <text x="190" y="264" fill="#fff">🎿</text>
+    </g>
+    <g>
+      <circle cx="245" cy="284" r="21" fill="#e0a020" stroke="#fff" stroke-width="4"/>
+      <text x="245" y="292" fill="#fff">🎿</text>
+    </g>
+    <g>
+      <circle cx="357" cy="271" r="21" fill="#2e7d32" stroke="#fff" stroke-width="4"/>
+      <text x="357" y="279" fill="#fff">🎿</text>
+    </g>
+    <g>
+      <circle cx="644" cy="221" r="21" fill="#e0a020" stroke="#fff" stroke-width="4"/>
+      <text x="644" y="229" fill="#fff">🎿</text>
+    </g>
+    <g>
+      <circle cx="623" cy="272" r="21" fill="#2e7d32" stroke="#fff" stroke-width="4"/>
+      <text x="623" y="280" fill="#fff">🎿</text>
+    </g>
+    <g>
+      <circle cx="848" cy="299" r="21" fill="#c0392b" stroke="#fff" stroke-width="4"/>
+      <text x="848" y="307" fill="#fff">🎿</text>
+    </g>
+    <g>
+      <circle cx="1069" cy="276" r="21" fill="#2e7d32" stroke="#fff" stroke-width="4"/>
+      <text x="1069" y="284" fill="#fff">🎿</text>
+    </g>
+    <g>
+      <circle cx="362" cy="499" r="21" fill="#2e7d32" stroke="#fff" stroke-width="4"/>
+      <text x="362" y="507" fill="#fff">🎿</text>
+    </g>
+    <g>
+      <circle cx="1150" cy="512" r="21" fill="#e0a020" stroke="#fff" stroke-width="4"/>
+      <text x="1150" y="520" fill="#fff">🎿</text>
+    </g>
+  </g>
+
+  <!-- title band -->
+  <rect width="1200" height="150" fill="url(#band)"/>
+  <rect y="149" width="1200" height="3" fill="#e6dccb"/>
+  <text class="serif" x="56" y="78" font-size="58" font-weight="700" fill="#2b2620"
+        letter-spacing="-1.4">Powder Day Map</text>
+  <text class="emoji" x="520" y="76" font-size="44">❄️</text>
+  <text class="sans" x="58" y="116" font-size="25" font-weight="600" fill="#6d6355">
+    Live snow depth &amp; the next 3 days of snowfall, worldwide
+  </text>
+
+  <!-- legend -->
+  <g transform="translate(40,540)">
+    <rect x="0" y="0" width="392" height="56" rx="18" fill="#fffdf8" opacity=".94"/>
+    <g class="sans" font-size="19" font-weight="700" fill="#2b2620">
+      <circle cx="32" cy="28" r="11" fill="#2e7d32"/><text x="50" y="35">Great</text>
+      <circle cx="152" cy="28" r="11" fill="#e0a020"/><text x="170" y="35">Decent</text>
+      <circle cx="288" cy="28" r="11" fill="#c0392b"/><text x="306" y="35">Poor</text>
+    </g>
+  </g>
+</svg>

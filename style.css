@@ -53,6 +53,13 @@ body {
   z-index: 1000; /* above Leaflet panes (max 800) so search results drop over the map */
 }
 
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 h1 {
   font-family: "Fraunces", Georgia, serif;
   font-size: 26px;
@@ -65,6 +72,47 @@ h1 {
 h1::after {
   content: " ❄️";
   font-size: 0.8em;
+}
+
+/* ---------- share ---------- */
+
+.share-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 16px;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(217, 108, 44, .3);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.share-btn:active { transform: scale(.97); }
+
+.share-btn:focus-visible {
+  outline: 3px solid rgba(217, 108, 44, .35);
+  outline-offset: 2px;
+}
+
+.share-ico { font-size: 15px; line-height: 1; }
+
+.share-msg {
+  margin: 8px 0 0;
+  padding: 7px 11px;
+  background: #e8f1e6;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #2a5c2d;
+  overflow-wrap: anywhere;
 }
 
 .tag {

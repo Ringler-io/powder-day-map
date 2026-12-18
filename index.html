@@ -7,6 +7,21 @@
 <meta name="description" content="Live snow depth and 3-day snowfall forecast at the world's major ski resorts.">
 <meta name="theme-color" content="#f8f2e7">
 
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Powder Day Map">
+<meta property="og:title" content="Powder Day Map">
+<meta property="og:description" content="Live snow depth and 3-day snowfall at major ski resorts worldwide, colored by powder quality.">
+<meta property="og:image" content="/share-card.svg">
+<meta property="og:image:type" content="image/svg+xml">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A snowy world map with coloured ski markers showing powder conditions.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Powder Day Map">
+<meta name="twitter:description" content="Live snow depth and 3-day snowfall at major ski resorts worldwide, colored by powder quality.">
+<meta name="twitter:image" content="/share-card.svg">
+<meta name="twitter:image:alt" content="A snowy world map with coloured ski markers showing powder conditions.">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;600;800&display=swap" onload="this.rel='stylesheet'">
@@ -20,7 +35,13 @@
 <body>
 
 <header class="top">
-  <h1>Powder Day Map</h1>
+  <div class="title-row">
+    <h1>Powder Day Map</h1>
+    <button id="share" class="share-btn" type="button" aria-label="Share this page">
+      <span class="share-ico" aria-hidden="true">📤</span><span class="share-word">Share</span>
+    </button>
+  </div>
+  <p id="share-msg" class="share-msg" role="status" hidden></p>
   <p class="tag">Live snow depth &amp; next&nbsp;3&nbsp;days of snowfall at the world’s big resorts. Tap a marker.</p>
 
   <div class="search" role="search">
@@ -52,6 +73,73 @@
 <div id="map" role="application" aria-label="World map of ski resorts with snow conditions"></div>
 
 <script>
+/* Share — native share sheet on phones, copy-link everywhere else.
+   Kept inline so it works even if the map CDN is slow or blocked. */
+(function () {
+  var btn = document.getElementById("share");
+  var msg = document.getElementById("share-msg");
+  var timer;
+
+  function say(text) {
+    msg.textContent = text;
+    msg.hidden = false;
+    clearTimeout(timer);
+    timer = setTimeout(function () { msg.hidden = true; }, 4000);
+  }
+
+  function shareUrl() {
+    return location.href.split("#")[0];
+  }
+
+  function legacyCopy(url) {
+    var ta = document.createElement("textarea");
+    ta.value = url;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, url.length);
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyLink(url) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(
+        function () { say("Link copied — paste it in a message."); },
+        function () { fallbackCopy(url); }
+      );
+    } else {
+      fallbackCopy(url);
+    }
+  }
+
+  function fallbackCopy(url) {
+    if (legacyCopy(url)) say("Link copied — paste it in a message.");
+    else say("Copy this link: " + url);
+  }
+
+  btn.addEventListener("click", function () {
+    var url = shareUrl();
+    var data = {
+      title: "Powder Day Map",
+      text: "Live snow depth and 3-day snowfall at major ski resorts worldwide, colored by powder quality.",
+      url: url
+    };
+    if (navigator.share) {
+      navigator.share(data).catch(function (err) {
+        /* the person just closed the share sheet — say nothing */
+        if (err && err.name === "AbortError") return;
+        copyLink(url);
+      });
+    } else {
+      copyLink(url);
+    }
+  });
+})();
+
 /* Load Leaflet and the app only after the window "load" event, so an
    unreachable or slow CDN can never block the page from finishing loading. */
 function bootPowderDay() {
