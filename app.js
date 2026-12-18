@@ -15,17 +15,10 @@ const RESORTS = [
   { name: "Stowe",              region: "USA · Vermont",     lat: 44.534,  lon: -72.787,  site: "https://www.stowemt.com" },
   // Michigan
   { name: "Mount Bohemia",      region: "USA · Michigan",    lat: 47.390,  lon: -88.005,  site: "https://www.mtbohemia.com" },
-  { name: "Ski Brule",          region: "USA · Michigan",    lat: 46.085,  lon: -88.583,  site: "https://www.skibrule.com" },
-  { name: "Marquette Mountain", region: "USA · Michigan",    lat: 46.517,  lon: -87.425,  site: "https://www.marquettemountain.com" },
-  { name: "The Highlands",      region: "USA · Michigan",    lat: 45.469,  lon: -84.925,  site: "https://www.highlandsharborsprings.com" },
-  { name: "Nub’s Nob",          region: "USA · Michigan",    lat: 45.435,  lon: -84.905,  site: "https://www.nubsnob.com" },
+  { name: "Boyne Highlands",    region: "USA · Michigan",    lat: 45.469,  lon: -84.925,  site: "https://www.highlandsharborsprings.com" },
   { name: "Boyne Mountain",     region: "USA · Michigan",    lat: 45.168,  lon: -84.934,  site: "https://www.boynemountain.com" },
-  { name: "Treetops",           region: "USA · Michigan",    lat: 45.040,  lon: -84.610,  site: "https://www.treetops.com" },
   { name: "Shanty Creek",       region: "USA · Michigan",    lat: 44.958,  lon: -85.186,  site: "https://www.shantycreek.com" },
-  { name: "Crystal Mountain",   region: "USA · Michigan",    lat: 44.522,  lon: -85.994,  site: "https://www.crystalmountain.com" },
-  { name: "Caberfae Peaks",     region: "USA · Michigan",    lat: 44.268,  lon: -85.551,  site: "https://www.caberfaepeaks.com" },
-  { name: "Cannonsburg",        region: "USA · Michigan",    lat: 43.071,  lon: -85.464,  site: "https://www.cannonsburg.com" },
-  { name: "Mount Holly",        region: "USA · Michigan",    lat: 42.845,  lon: -83.585,  site: "https://www.mtholly.com" },
+  { name: "Mt. Brighton",       region: "USA · Michigan",    lat: 42.530,  lon: -83.800,  site: "https://www.mtbrighton.com" },
   { name: "Pine Knob",          region: "USA · Michigan",    lat: 42.745,  lon: -83.385,  site: "https://www.pineknob.com" },
   // Alps
   { name: "Chamonix",           region: "France",            lat: 45.924,  lon: 6.873,    site: "https://www.chamonix.com" },
@@ -110,30 +103,56 @@ function gradeInfo(d) {
 
 /* ---------- markers ---------- */
 
-const markers = RESORTS.map((r) => {
+/* One shared popup, opened by us at the resort's real coordinates. Markers
+   are never moved away from their true lat/lng, so the popup always opens
+   where the map is told to fly — no stray auto-pans. */
+const sharedPopup = L.popup({
+  className: "pd-popup",
+  maxWidth: 320,
+  autoPanPadding: L.point(40, 40),
+});
+let openIndex = null;
+let latestData = null;
+
+sharedPopup.on("remove", () => { openIndex = null; });
+
+function openResort(i) {
+  const r = RESORTS[i];
+  sharedPopup.setLatLng([r.lat, r.lon]);
+  sharedPopup.setContent(makePopup(r, latestData ? latestData[i] : null));
+  sharedPopup.openOn(map);
+  openIndex = i;
+}
+
+const markers = RESORTS.map((r, i) => {
   const icon = L.divIcon({
     className: "",
-    html: '<div class="pd-marker none" role="img" aria-label="' + r.name + '">🎿</div>',
+    html: '<div class="pd-nudge"><div class="pd-marker none" role="img" aria-label="' +
+          r.name + '">🎿</div></div>',
     iconSize: [34, 34],
     iconAnchor: [17, 17],
-    popupAnchor: [0, -14],
   });
   const m = L.marker([r.lat, r.lon], { icon, riseOnHover: true }).addTo(map);
   m.bindTooltip(r.name, { direction: "top", offset: [0, -18], className: "pd-tip" });
-  m.bindPopup(makePopup(r, null), { className: "pd-popup", maxWidth: 320 });
+  m.on("click", () => {
+    if (map.getZoom() < 6) focusResort(i);
+    else openResort(i);
+  });
   return m;
 });
 
 /* Markers whose true positions land too close together at the current zoom
    are nudged apart in screen space (38px between centres, so each 34px
-   marker is individually tappable). Zoomed in, they settle back on their
-   real coordinates. */
+   marker is individually tappable). The nudge is a CSS translate on the
+   icon's inner wrapper only — the marker's lat/lng stays the resort's real
+   position, so popups and fly-to always agree with the data. Zoomed in,
+   the nudge shrinks to nothing and they sit on their real coordinates. */
 const MIN_MARKER_PX = 38;
 
 function spreadMarkers() {
   const pts = RESORTS.map((r, i) => {
     const p = map.latLngToLayerPoint([r.lat, r.lon]);
-    return { i, x: p.x, y: p.y };
+    return { i, x: p.x, y: p.y, tx: p.x, ty: p.y };
   });
   for (let iter = 0; iter < 400; iter++) {
     let moved = false;
@@ -158,12 +177,15 @@ function spreadMarkers() {
     if (!moved) break;
   }
   pts.forEach((p) => {
-    markers[p.i].setLatLng(map.layerPointToLatLng(L.point(p.x, p.y)));
+    const el = markers[p.i].getElement();
+    const nudge = el && el.firstElementChild;
+    if (!nudge) return;
+    nudge.style.transform = "translate(" + (p.x - p.tx) + "px," + (p.y - p.ty) + "px)";
   });
 }
 
 spreadMarkers();
-map.on("zoomend", spreadMarkers);
+map.on("zoom zoomend", spreadMarkers);
 
 function makePopup(r, data) {
   const wrap = document.createElement("div");
@@ -255,7 +277,6 @@ function fmtSnow(cm) {
 /* ---------- data ---------- */
 
 const CACHE_KEY = "powder-day-map-v3"; // v3: dates now formatted in the resort's timezone
-let latestData = null;
 
 function buildUrl() {
   const lats = RESORTS.map((r) => r.lat).join(",");
@@ -367,8 +388,10 @@ function applyData(data) {
       el.textContent = "🎿";
       el.setAttribute("aria-label", r.name + " — " + GRADE_LABEL[grade]);
     }
-    markers[i].setPopupContent(makePopup(r, d));
   });
+  if (openIndex != null && data[openIndex]) {
+    sharedPopup.setContent(makePopup(RESORTS[openIndex], data[openIndex]));
+  }
   renderBest(data);
 }
 
@@ -535,18 +558,22 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest || !e.target.closest(".search")) closeResults();
 });
 
+let focusToken = 0;
+
 function focusResort(i) {
   const r = RESORTS[i];
   const targetZoom = Math.max(map.getZoom(), 6);
+  const token = ++focusToken;
+  if (sharedPopup.isOpen()) map.closePopup(sharedPopup);
   let opened = false;
   const open = () => {
-    if (opened) return;
+    if (opened || token !== focusToken) return;
     opened = true;
-    markers[i].openPopup();
+    openResort(i);
   };
   map.once("moveend", open);
   map.flyTo([r.lat, r.lon], targetZoom, { duration: 1.1 });
-  setTimeout(open, 1500);
+  setTimeout(open, 1800); // safety net if the flight is interrupted before moveend
 }
 
 loadSnow();

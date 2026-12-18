@@ -435,6 +435,14 @@ h1::after {
 
 /* ---------- markers ---------- */
 
+/* Screen-space nudge that keeps crowded markers tappable; set from app.js.
+   The marker itself stays anchored at the resort's real coordinates. */
+.pd-nudge {
+  width: 34px;
+  height: 34px;
+  will-change: transform;
+}
+
 .pd-marker {
   width: 34px;
   height: 34px;
