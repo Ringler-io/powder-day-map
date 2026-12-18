@@ -436,7 +436,14 @@ h1::after {
 /* ---------- markers ---------- */
 
 /* Screen-space nudge that keeps crowded markers tappable; set from app.js.
-   The marker itself stays anchored at the resort's real coordinates. */
+   The marker itself stays anchored at the resort's real coordinates.
+   The wrapper stays at the true position but must not catch taps — only the
+   visibly nudged marker is clickable, so a tap always opens what you see. */
+.pd-marker-wrap,
+.pd-nudge {
+  pointer-events: none;
+}
+
 .pd-nudge {
   width: 34px;
   height: 34px;
@@ -457,6 +464,7 @@ h1::after {
   line-height: 1;
   transition: transform .12s ease;
   cursor: pointer;
+  pointer-events: auto;
 }
 
 .pd-marker.good { background: var(--good); }

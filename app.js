@@ -103,30 +103,41 @@ function gradeInfo(d) {
 
 /* ---------- markers ---------- */
 
-/* One shared popup, opened by us at the resort's real coordinates. Markers
-   are never moved away from their true lat/lng, so the popup always opens
-   where the map is told to fly — no stray auto-pans. */
-const sharedPopup = L.popup({
-  className: "pd-popup",
-  maxWidth: 320,
-  autoPanPadding: L.point(40, 40),
-});
+/* One popup at a time, opened by us at the resort's real coordinates.
+   Markers are never moved away from their true lat/lng, so the popup always
+   opens where the map is told to fly — no stray auto-pans. */
+let popup = null;
 let openIndex = null;
 let latestData = null;
 
-sharedPopup.on("remove", () => { openIndex = null; });
+/* Cap the popup to what fits in the visible map. Leaflet's auto-pan can only
+   keep the popup and its marker on screen when the popup is shorter than the
+   map itself; taller content scrolls inside the popup instead. */
+function popupMaxHeight() {
+  return Math.max(150, map.getSize().y - 135);
+}
 
 function openResort(i) {
   const r = RESORTS[i];
-  sharedPopup.setLatLng([r.lat, r.lon]);
-  sharedPopup.setContent(makePopup(r, latestData ? latestData[i] : null));
-  sharedPopup.openOn(map);
+  if (popup) popup.close();
+  const p = L.popup({
+    className: "pd-popup",
+    maxWidth: 320,
+    maxHeight: popupMaxHeight(),
+    autoPanPaddingTopLeft: L.point(24, 24),
+    autoPanPaddingBottomRight: L.point(24, 48),
+  });
+  p.on("remove", () => { if (popup === p) openIndex = null; });
+  p.setLatLng([r.lat, r.lon]);
+  p.setContent(makePopup(r, latestData ? latestData[i] : null));
+  p.openOn(map);
+  popup = p;
   openIndex = i;
 }
 
 const markers = RESORTS.map((r, i) => {
   const icon = L.divIcon({
-    className: "",
+    className: "pd-marker-wrap",
     html: '<div class="pd-nudge"><div class="pd-marker none" role="img" aria-label="' +
           r.name + '">🎿</div></div>',
     iconSize: [34, 34],
@@ -186,6 +197,15 @@ function spreadMarkers() {
 
 spreadMarkers();
 map.on("zoom zoomend", spreadMarkers);
+map.on("resize", () => {
+  spreadMarkers();
+  if (popup && popup.isOpen() && openIndex != null) {
+    popup.options.maxHeight = popupMaxHeight();
+    popup.setContent(makePopup(RESORTS[openIndex], latestData ? latestData[openIndex] : null));
+    popup.update();
+  }
+});
+
 
 function makePopup(r, data) {
   const wrap = document.createElement("div");
@@ -389,8 +409,10 @@ function applyData(data) {
       el.setAttribute("aria-label", r.name + " — " + GRADE_LABEL[grade]);
     }
   });
-  if (openIndex != null && data[openIndex]) {
-    sharedPopup.setContent(makePopup(RESORTS[openIndex], data[openIndex]));
+  if (popup && popup.isOpen() && openIndex != null && data[openIndex]) {
+    popup.options.maxHeight = popupMaxHeight();
+    popup.setContent(makePopup(RESORTS[openIndex], data[openIndex]));
+    popup.update();
   }
   renderBest(data);
 }
@@ -564,7 +586,7 @@ function focusResort(i) {
   const r = RESORTS[i];
   const targetZoom = Math.max(map.getZoom(), 6);
   const token = ++focusToken;
-  if (sharedPopup.isOpen()) map.closePopup(sharedPopup);
+  if (popup) popup.close();
   let opened = false;
   const open = () => {
     if (opened || token !== focusToken) return;
