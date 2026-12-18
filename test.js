@@ -1,32 +1,9 @@
-/* Node sanity checks for the three fixes (no Leaflet needed). */
+/* Node sanity checks (no Leaflet needed). Reads the resort list straight
+   out of app.js so it can never go stale. Run: node test.js */
 
-const RESORTS = [
-  { name: "Whistler Blackcomb", lat: 50.116,  lon: -122.957 },
-  { name: "Lake Louise",        lat: 51.425,  lon: -116.135 },
-  { name: "Vail",               lat: 39.631,  lon: -106.372 },
-  { name: "Aspen Snowmass",     lat: 39.209,  lon: -106.949 },
-  { name: "Park City",          lat: 40.646,  lon: -111.508 },
-  { name: "Jackson Hole",       lat: 43.601,  lon: -110.737 },
-  { name: "Mammoth Mountain",   lat: 37.651,  lon: -119.021 },
-  { name: "Stowe",              lat: 44.534,  lon: -72.787 },
-  { name: "Chamonix",           lat: 45.924,  lon: 6.873 },
-  { name: "Val Thorens",        lat: 45.298,  lon: 6.581 },
-  { name: "Verbier",            lat: 46.096,  lon: 7.317 },
-  { name: "Zermatt",            lat: 46.021,  lon: 7.749 },
-  { name: "St. Anton",          lat: 47.129,  lon: 10.264 },
-  { name: "Cortina d’Ampezzo",  lat: 46.540,  lon: 12.136 },
-  { name: "Hemsedal",           lat: 60.863,  lon: 8.183 },
-  { name: "Åre",                lat: 63.398,  lon: 13.102 },
-  { name: "Niseko",             lat: 42.805,  lon: 140.686 },
-  { name: "Rusutsu",            lat: 42.604,  lon: 140.993 },
-  { name: "Hakuba",             lat: 36.698,  lon: 137.793 },
-  { name: "Gulmarg",            lat: 34.048,  lon: 74.380 },
-  { name: "Treble Cone",        lat: -44.600, lon: 169.145 },
-  { name: "The Remarkables",    lat: -44.983, lon: 168.822 },
-  { name: "Bariloche",          lat: -41.157, lon: -71.528 },
-  { name: "Las Leñas",          lat: -35.139, lon: -70.290 },
-  { name: "Valle Nevado",       lat: -33.348, lon: -70.245 },
-];
+const fs = require("fs");
+const src = fs.readFileSync(__dirname + "/app.js", "utf8");
+const RESORTS = eval("[" + src.match(/const RESORTS = \[([\s\S]*?)\n\];/)[1] + "]");
 
 /* Minimal stand-in for Leaflet's layer-point math at a given integer zoom
    (256px tiles; layer point = projected coords / 2^zoom, y inverted). */
@@ -39,6 +16,7 @@ function project(lat, lon, zoom) {
 }
 
 const MIN_MARKER_PX = 38;
+const MAX_ITER = 400;
 
 function spread(zoom) {
   const pts = RESORTS.map((r, i) => {
@@ -46,7 +24,7 @@ function spread(zoom) {
     return { i, x: p.x, y: p.y, name: r.name };
   });
   let iterations = 0;
-  for (; iterations < 120; iterations++) {
+  for (; iterations < MAX_ITER; iterations++) {
     let moved = false;
     for (let a = 0; a < pts.length; a++) {
       for (let b = a + 1; b < pts.length; b++) {
@@ -70,9 +48,11 @@ function spread(zoom) {
   return { pts, iterations };
 }
 
-/* 1. At every zoom from 2 to 7, no two spread markers may be closer than
+console.log("resorts in app.js: " + RESORTS.length);
+
+/* 1. At every zoom from 2 to 8, no two spread markers may be closer than
       34px (icon size), so a tap at a marker's centre hits that marker. */
-for (let zoom = 2; zoom <= 7; zoom++) {
+for (let zoom = 2; zoom <= 8; zoom++) {
   const { pts, iterations } = spread(zoom);
   let worst = Infinity, worstPair = "";
   for (let a = 0; a < pts.length; a++) {
@@ -85,24 +65,28 @@ for (let zoom = 2; zoom <= 7; zoom++) {
     Math.hypot(p.x - project(RESORTS[i].lat, RESORTS[i].lon, zoom).x,
                p.y - project(RESORTS[i].lat, RESORTS[i].lon, zoom).y)));
   if (worst < 34) { console.error("FAIL zoom " + zoom + ": " + worstPair + " only " + worst.toFixed(1) + "px apart"); process.exit(1); }
+  if (iterations >= MAX_ITER) { console.error("FAIL zoom " + zoom + ": spread did not settle"); process.exit(1); }
   console.log("zoom " + zoom + ": min gap " + worst.toFixed(1) + "px (" + worstPair +
               "), max drift " + Math.round(maxDrift) + "px, " + iterations + " iterations — OK");
 }
 
-/* The named piles from the bug report are individually tappable at zoom 2. */
+/* The named piles (round-1 report, plus the dense Michigan group) are
+   individually tappable at zoom 2. */
 const z2 = spread(2).pts;
 ["Chamonix", "Verbier", "Zermatt", "St. Anton", "Cortina d’Ampezzo",
- "Vail", "Park City", "Niseko"].forEach((name) => {
+ "Vail", "Park City", "Niseko",
+ "Nub’s Nob", "The Highlands", "Boyne Mountain", "Treetops", "Shanty Creek",
+ "Crystal Mountain", "Caberfae Peaks", "Cannonsburg", "Mount Holly",
+ "Pine Knob", "Mount Bohemia", "Ski Brule", "Marquette Mountain"].forEach((name) => {
   const p = z2.find((q) => q.name === name);
+  if (!p) { console.error("FAIL: " + name + " is not in the resort list"); process.exit(1); }
   const neighbours = z2.filter((q) => q !== p && Math.hypot(q.x - p.x, q.y - p.y) < 34);
   if (neighbours.length) { console.error("FAIL: " + name + " still covered by " + neighbours.map((n) => n.name).join(", ")); process.exit(1); }
   console.log(name + ": clear of every other marker at zoom 2 — OK");
 });
 
-/* 2. Resort-timezone dates. Val Thorens first day = 18 Dec 2026 00:00
-      Europe/Paris = 1765916400 UTC (23:00 on 17 Dec). A visitor in EST
-      must still see "Dec 18". Hakuba (UTC+9) midnight 19 Dec local =
-      1766092800? check via offset math: 19 Dec 00:00 JST = 18 Dec 15:00 UTC. */
+/* 2. Resort-timezone dates: a visitor in EST must still read the resort's
+      own calendar date. */
 function fmtDate(unixSec, utcOffset) {
   const d = new Date((unixSec + utcOffset) * 1000);
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
@@ -117,16 +101,16 @@ const tokyoMidnightUTC = Date.UTC(2026, 11, 18, 15, 0, 0) / 1000;
 const tokyo = fmtDate(tokyoMidnightUTC, 9 * 3600);
 console.log("Hakuba day 1 label:", tokyo, tokyo === "Dec 19" ? "— OK" : "— FAIL");
 if (tokyo !== "Dec 19") process.exit(1);
-// Old (buggy) behaviour for contrast: visitor-local formatting
-const oldParis = new Date(parisMidnightUTC * 1000)
-  .toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" });
-console.log("(old code showed, in EST:", oldParis + " — that was the bug)");
+// 18 Dec 2026 00:00 America/Detroit (UTC-5) = 18 Dec 05:00 UTC
+const michMidnightUTC = Date.UTC(2026, 11, 18, 5, 0, 0) / 1000;
+const mich = fmtDate(michMidnightUTC, -5 * 3600);
+console.log("Michigan day 1 label:", mich, mich === "Dec 18" ? "— OK" : "— FAIL");
+if (mich !== "Dec 18") process.exit(1);
 
 /* 3. Search dropdown on empty input: showResults must close, not show
       "No resort matches that name." */
 let hidden = true;
 const resultsEl = { set hidden(v) { hidden = v; }, get hidden() { return hidden; }, innerHTML: "" };
-function findMatches(q) { return q.trim() ? [0] : []; }
 function showResults(value) {
   if (!value.trim()) { resultsEl.hidden = true; resultsEl.innerHTML = ""; return; }
   resultsEl.hidden = false;
@@ -134,5 +118,14 @@ function showResults(value) {
 showResults("");            // after Escape clears the box (input event)
 if (!resultsEl.hidden) { console.error("FAIL: dropdown still open on empty query"); process.exit(1); }
 console.log("Escape → cleared text → dropdown closed — OK");
+
+/* 4. Searching "michigan" finds the Michigan areas by region. */
+function normalize(s) {
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "");
+}
+const michHits = RESORTS.filter((r) => normalize(r.region).includes("michigan"));
+console.log("search \"michigan\" matches " + michHits.length + " areas — " +
+            (michHits.length >= 10 ? "OK" : "FAIL"));
+if (michHits.length < 10) process.exit(1);
 
 console.log("\nAll checks passed.");

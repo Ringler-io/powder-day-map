@@ -13,6 +13,20 @@ const RESORTS = [
   { name: "Jackson Hole",       region: "USA · Wyoming",     lat: 43.601,  lon: -110.737, site: "https://www.jacksonhole.com" },
   { name: "Mammoth Mountain",   region: "USA · California",  lat: 37.651,  lon: -119.021, site: "https://www.mammothmountain.com" },
   { name: "Stowe",              region: "USA · Vermont",     lat: 44.534,  lon: -72.787,  site: "https://www.stowemt.com" },
+  // Michigan
+  { name: "Mount Bohemia",      region: "USA · Michigan",    lat: 47.390,  lon: -88.005,  site: "https://www.mtbohemia.com" },
+  { name: "Ski Brule",          region: "USA · Michigan",    lat: 46.085,  lon: -88.583,  site: "https://www.skibrule.com" },
+  { name: "Marquette Mountain", region: "USA · Michigan",    lat: 46.517,  lon: -87.425,  site: "https://www.marquettemountain.com" },
+  { name: "The Highlands",      region: "USA · Michigan",    lat: 45.469,  lon: -84.925,  site: "https://www.highlandsharborsprings.com" },
+  { name: "Nub’s Nob",          region: "USA · Michigan",    lat: 45.435,  lon: -84.905,  site: "https://www.nubsnob.com" },
+  { name: "Boyne Mountain",     region: "USA · Michigan",    lat: 45.168,  lon: -84.934,  site: "https://www.boynemountain.com" },
+  { name: "Treetops",           region: "USA · Michigan",    lat: 45.040,  lon: -84.610,  site: "https://www.treetops.com" },
+  { name: "Shanty Creek",       region: "USA · Michigan",    lat: 44.958,  lon: -85.186,  site: "https://www.shantycreek.com" },
+  { name: "Crystal Mountain",   region: "USA · Michigan",    lat: 44.522,  lon: -85.994,  site: "https://www.crystalmountain.com" },
+  { name: "Caberfae Peaks",     region: "USA · Michigan",    lat: 44.268,  lon: -85.551,  site: "https://www.caberfaepeaks.com" },
+  { name: "Cannonsburg",        region: "USA · Michigan",    lat: 43.071,  lon: -85.464,  site: "https://www.cannonsburg.com" },
+  { name: "Mount Holly",        region: "USA · Michigan",    lat: 42.845,  lon: -83.585,  site: "https://www.mtholly.com" },
+  { name: "Pine Knob",          region: "USA · Michigan",    lat: 42.745,  lon: -83.385,  site: "https://www.pineknob.com" },
   // Alps
   { name: "Chamonix",           region: "France",            lat: 45.924,  lon: 6.873,    site: "https://www.chamonix.com" },
   { name: "Val Thorens",        region: "France",            lat: 45.298,  lon: 6.581,    site: "https://www.valthorens.com" },
@@ -121,7 +135,7 @@ function spreadMarkers() {
     const p = map.latLngToLayerPoint([r.lat, r.lon]);
     return { i, x: p.x, y: p.y };
   });
-  for (let iter = 0; iter < 120; iter++) {
+  for (let iter = 0; iter < 400; iter++) {
     let moved = false;
     for (let a = 0; a < pts.length; a++) {
       for (let b = a + 1; b < pts.length; b++) {
