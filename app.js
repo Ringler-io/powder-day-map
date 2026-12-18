@@ -103,16 +103,15 @@ function gradeInfo(d) {
 
 /* ---------- markers ---------- */
 
-/* One popup at a time, opened by us at the resort's real coordinates.
-   Markers are never moved away from their true lat/lng, so the popup always
-   opens where the map is told to fly — no stray auto-pans. */
+/* One popup at a time, opened by us at the marker's current on-screen
+   position. Auto-pan is off — fitPopup() below places the view instead,
+   so the marker and the whole popup are always kept on screen. */
 let popup = null;
 let openIndex = null;
 let latestData = null;
 
-/* Cap the popup to what fits in the visible map. Leaflet's auto-pan can only
-   keep the popup and its marker on screen when the popup is shorter than the
-   map itself; taller content scrolls inside the popup instead. */
+/* Cap the popup to what fits in the visible map; anything taller scrolls
+   inside the popup instead of pushing its marker off the edge. */
 function popupMaxHeight() {
   return Math.max(150, map.getSize().y - 135);
 }
@@ -120,26 +119,89 @@ function popupMaxHeight() {
 function openResort(i) {
   const r = RESORTS[i];
   if (popup) popup.close();
+  spreadMarkers(); // settle marker positions before measuring anything
   const p = L.popup({
     className: "pd-popup",
     maxWidth: 320,
     maxHeight: popupMaxHeight(),
-    autoPanPaddingTopLeft: L.point(24, 24),
-    autoPanPaddingBottomRight: L.point(24, 48),
+    autoPan: false,
   });
   p.on("remove", () => { if (popup === p) openIndex = null; });
-  p.setLatLng([r.lat, r.lon]);
+  p.setLatLng(markers[i].getLatLng());
   p.setContent(makePopup(r, latestData ? latestData[i] : null));
   p.openOn(map);
   popup = p;
   openIndex = i;
+  capPopupHeight();
+  fitPopup();
+}
+
+/* Enforce the height cap on the content node ourselves as well, so the
+   popup can never outgrow the map whatever the browser does with the
+   maxHeight option. */
+function capPopupHeight() {
+  if (!popup) return;
+  const el = popup.getElement ? popup.getElement() : popup._container;
+  const node = el && el.querySelector(".leaflet-popup-content");
+  if (node) {
+    node.style.maxHeight = popupMaxHeight() + "px";
+    node.style.overflowY = "auto";
+  }
+}
+
+/* Pan the map so the open popup AND its marker are both fully inside the
+   map with a little breathing room. If both cannot fit (a map shorter
+   than the capped popup — rare), the marker wins and the popup scrolls
+   inside itself. Measured from the real on-screen boxes, so it lands
+   right on desktop and phone alike. */
+function fitPopup() {
+  if (!popup || !popup.isOpen() || openIndex == null) return;
+  const markerEl = markers[openIndex].getElement();
+  const popupEl = popup.getElement ? popup.getElement() : popup._container;
+  const mapEl = map.getContainer();
+  if (!markerEl || !popupEl || !mapEl) return;
+
+  const origin = mapEl.getBoundingClientRect();
+  const size = map.getSize();
+  const box = (el) => {
+    const b = el.getBoundingClientRect();
+    return {
+      x0: b.left - origin.left, y0: b.top - origin.top,
+      x1: b.right - origin.left, y1: b.bottom - origin.top,
+    };
+  };
+  const m = box(markerEl);
+  const pu = box(popupEl);
+
+  const PAD = 12;
+  const vx0 = PAD, vy0 = PAD, vx1 = size.x - PAD, vy1 = size.y - PAD;
+  const shiftToFit = (b) => {
+    let dx = 0, dy = 0;
+    if (b.x0 < vx0) dx = vx0 - b.x0;
+    else if (b.x1 > vx1) dx = vx1 - b.x1;
+    if (b.y0 < vy0) dy = vy0 - b.y0;
+    else if (b.y1 > vy1) dy = vy1 - b.y1;
+    return [dx, dy];
+  };
+
+  const union = {
+    x0: Math.min(m.x0, pu.x0), y0: Math.min(m.y0, pu.y0),
+    x1: Math.max(m.x1, pu.x1), y1: Math.max(m.y1, pu.y1),
+  };
+  let [dx, dy] = shiftToFit(union);
+  // if the union is too big for the map, keep the marker on screen and
+  // let the popup clip (its inside scrolls)
+  if (m.x0 + dx < vx0 || m.x1 + dx > vx1 || m.y0 + dy < vy0 || m.y1 + dy > vy1) {
+    [dx, dy] = shiftToFit(m);
+  }
+  if (dx || dy) map.panBy([-dx, -dy]); // panBy moves the view; content moves opposite
 }
 
 const markers = RESORTS.map((r, i) => {
   const icon = L.divIcon({
     className: "pd-marker-wrap",
-    html: '<div class="pd-nudge"><div class="pd-marker none" role="img" aria-label="' +
-          r.name + '">🎿</div></div>',
+    html: '<div class="pd-marker none" role="img" aria-label="' +
+          r.name + '">🎿</div>',
     iconSize: [34, 34],
     iconAnchor: [17, 17],
   });
@@ -153,17 +215,18 @@ const markers = RESORTS.map((r, i) => {
 });
 
 /* Markers whose true positions land too close together at the current zoom
-   are nudged apart in screen space (38px between centres, so each 34px
-   marker is individually tappable). The nudge is a CSS translate on the
-   icon's inner wrapper only — the marker's lat/lng stays the resort's real
-   position, so popups and fly-to always agree with the data. Zoomed in,
-   the nudge shrinks to nothing and they sit on their real coordinates. */
+   are spread apart in screen space (38px between centres, so each 34px
+   marker is individually tappable). The whole marker is moved — element,
+   tooltip and tap area together — so what you see is what you tap, and
+   each name tooltip sits over its own circle. The spread is recomputed
+   from the resorts' real coordinates every time, and zoomed in it shrinks
+   to nothing, so markers sit on their true positions. */
 const MIN_MARKER_PX = 38;
 
 function spreadMarkers() {
   const pts = RESORTS.map((r, i) => {
     const p = map.latLngToLayerPoint([r.lat, r.lon]);
-    return { i, x: p.x, y: p.y, tx: p.x, ty: p.y };
+    return { i, x: p.x, y: p.y };
   });
   for (let iter = 0; iter < 400; iter++) {
     let moved = false;
@@ -188,10 +251,7 @@ function spreadMarkers() {
     if (!moved) break;
   }
   pts.forEach((p) => {
-    const el = markers[p.i].getElement();
-    const nudge = el && el.firstElementChild;
-    if (!nudge) return;
-    nudge.style.transform = "translate(" + (p.x - p.tx) + "px," + (p.y - p.ty) + "px)";
+    markers[p.i].setLatLng(map.layerPointToLatLng([p.x, p.y]));
   });
 }
 
@@ -202,7 +262,9 @@ map.on("resize", () => {
   if (popup && popup.isOpen() && openIndex != null) {
     popup.options.maxHeight = popupMaxHeight();
     popup.setContent(makePopup(RESORTS[openIndex], latestData ? latestData[openIndex] : null));
+    capPopupHeight();
     popup.update();
+    fitPopup();
   }
 });
 
@@ -412,7 +474,9 @@ function applyData(data) {
   if (popup && popup.isOpen() && openIndex != null && data[openIndex]) {
     popup.options.maxHeight = popupMaxHeight();
     popup.setContent(makePopup(RESORTS[openIndex], data[openIndex]));
+    capPopupHeight();
     popup.update();
+    fitPopup();
   }
   renderBest(data);
 }
