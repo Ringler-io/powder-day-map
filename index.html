@@ -22,15 +22,32 @@
 <header class="top">
   <h1>Powder Day Map</h1>
   <p class="tag">Live snow depth &amp; next&nbsp;3&nbsp;days of snowfall at the world’s big resorts. Tap a marker.</p>
+
+  <div class="search" role="search">
+    <label class="sr-only" for="search">Find a resort by name</label>
+    <input id="search" type="search" placeholder="Find a resort…" autocomplete="off"
+           autocapitalize="off" spellcheck="false" enterkeyhint="search"
+           aria-controls="search-results" aria-expanded="false">
+    <ul id="search-results" class="search-results" role="listbox" aria-label="Matching resorts" hidden></ul>
+  </div>
+
   <div class="legend" aria-label="Legend">
     <span class="chip"><span class="dot good" aria-hidden="true">🎿</span> Great powder</span>
     <span class="chip"><span class="dot okay" aria-hidden="true">🎿</span> Decent</span>
     <span class="chip"><span class="dot poor" aria-hidden="true">🎿</span> Poor</span>
   </div>
-  <p class="legend-note">Great = lots of new snow or a deep base · Poor = thin snow and little coming</p>
+  <p class="legend-note">Great = lots of new snow or a deep base · Warm, wet snow or strong wind lowers the score</p>
 </header>
 
 <div id="status" class="status" hidden></div>
+
+<section id="best" class="best" aria-labelledby="best-title">
+  <div class="best-head">
+    <h2 id="best-title">Best in the next 3 days</h2>
+    <span id="best-note" class="best-note">Waiting for snow data…</span>
+  </div>
+  <ol id="best-list" class="best-list"></ol>
+</section>
 
 <div id="map" role="application" aria-label="World map of ski resorts with snow conditions"></div>
 

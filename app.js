@@ -2,38 +2,38 @@
 
 "use strict";
 
-/* name, region, lat, lon */
+/* name, region, lat, lon, site (official resort / ski-area website) */
 const RESORTS = [
   // North America
-  { name: "Whistler Blackcomb", region: "Canada · BC",       lat: 50.116,  lon: -122.957 },
-  { name: "Lake Louise",        region: "Canada · Alberta",  lat: 51.425,  lon: -116.135 },
-  { name: "Vail",               region: "USA · Colorado",    lat: 39.631,  lon: -106.372 },
-  { name: "Aspen Snowmass",     region: "USA · Colorado",    lat: 39.209,  lon: -106.949 },
-  { name: "Park City",          region: "USA · Utah",        lat: 40.646,  lon: -111.508 },
-  { name: "Jackson Hole",       region: "USA · Wyoming",     lat: 43.601,  lon: -110.737 },
-  { name: "Mammoth Mountain",   region: "USA · California",  lat: 37.651,  lon: -119.021 },
-  { name: "Stowe",              region: "USA · Vermont",     lat: 44.534,  lon: -72.787 },
+  { name: "Whistler Blackcomb", region: "Canada · BC",       lat: 50.116,  lon: -122.957, site: "https://www.whistlerblackcomb.com" },
+  { name: "Lake Louise",        region: "Canada · Alberta",  lat: 51.425,  lon: -116.135, site: "https://www.skilouise.com" },
+  { name: "Vail",               region: "USA · Colorado",    lat: 39.631,  lon: -106.372, site: "https://www.vail.com" },
+  { name: "Aspen Snowmass",     region: "USA · Colorado",    lat: 39.209,  lon: -106.949, site: "https://www.aspensnowmass.com" },
+  { name: "Park City",          region: "USA · Utah",        lat: 40.646,  lon: -111.508, site: "https://www.parkcitymountain.com" },
+  { name: "Jackson Hole",       region: "USA · Wyoming",     lat: 43.601,  lon: -110.737, site: "https://www.jacksonhole.com" },
+  { name: "Mammoth Mountain",   region: "USA · California",  lat: 37.651,  lon: -119.021, site: "https://www.mammothmountain.com" },
+  { name: "Stowe",              region: "USA · Vermont",     lat: 44.534,  lon: -72.787,  site: "https://www.stowemt.com" },
   // Alps
-  { name: "Chamonix",           region: "France",            lat: 45.924,  lon: 6.873 },
-  { name: "Val Thorens",        region: "France",            lat: 45.298,  lon: 6.581 },
-  { name: "Verbier",            region: "Switzerland",       lat: 46.096,  lon: 7.317 },
-  { name: "Zermatt",            region: "Switzerland",       lat: 46.021,  lon: 7.749 },
-  { name: "St. Anton",          region: "Austria",           lat: 47.129,  lon: 10.264 },
-  { name: "Cortina d’Ampezzo",  region: "Italy",             lat: 46.540,  lon: 12.136 },
+  { name: "Chamonix",           region: "France",            lat: 45.924,  lon: 6.873,    site: "https://www.chamonix.com" },
+  { name: "Val Thorens",        region: "France",            lat: 45.298,  lon: 6.581,    site: "https://www.valthorens.com" },
+  { name: "Verbier",            region: "Switzerland",       lat: 46.096,  lon: 7.317,    site: "https://www.verbier.ch" },
+  { name: "Zermatt",            region: "Switzerland",       lat: 46.021,  lon: 7.749,    site: "https://www.matterhornparadise.ch" },
+  { name: "St. Anton",          region: "Austria",           lat: 47.129,  lon: 10.264,   site: "https://www.stantonamarlberg.com" },
+  { name: "Cortina d’Ampezzo",  region: "Italy",             lat: 46.540,  lon: 12.136,   site: "https://www.cortina-dampezzo.info" },
   // Nordics
-  { name: "Hemsedal",           region: "Norway",            lat: 60.863,  lon: 8.183 },
-  { name: "Åre",                region: "Sweden",            lat: 63.398,  lon: 13.102 },
+  { name: "Hemsedal",           region: "Norway",            lat: 60.863,  lon: 8.183,    site: "https://www.hemsedal.com" },
+  { name: "Åre",                region: "Sweden",            lat: 63.398,  lon: 13.102,   site: "https://www.skistar.com/en/are/" },
   // Japan
-  { name: "Niseko",             region: "Japan · Hokkaido",  lat: 42.805,  lon: 140.686 },
-  { name: "Rusutsu",            region: "Japan · Hokkaido",  lat: 42.604,  lon: 140.993 },
-  { name: "Hakuba",             region: "Japan · Honshu",    lat: 36.698,  lon: 137.793 },
+  { name: "Niseko",             region: "Japan · Hokkaido",  lat: 42.805,  lon: 140.686,  site: "https://www.niseko.ne.jp/en/" },
+  { name: "Rusutsu",            region: "Japan · Hokkaido",  lat: 42.604,  lon: 140.993,  site: "https://rusutsu.com/en/" },
+  { name: "Hakuba",             region: "Japan · Honshu",    lat: 36.698,  lon: 137.793,  site: "https://www.hakubavalley.com/en/" },
   // Rest of the world
-  { name: "Gulmarg",            region: "India · Kashmir",   lat: 34.048,  lon: 74.380 },
-  { name: "Treble Cone",        region: "New Zealand",       lat: -44.600, lon: 169.145 },
-  { name: "The Remarkables",    region: "New Zealand",       lat: -44.983, lon: 168.822 },
-  { name: "Bariloche",          region: "Argentina",         lat: -41.157, lon: -71.528 },
-  { name: "Las Leñas",          region: "Argentina",         lat: -35.139, lon: -70.290 },
-  { name: "Valle Nevado",       region: "Chile",             lat: -33.348, lon: -70.245 },
+  { name: "Gulmarg",            region: "India · Kashmir",   lat: 34.048,  lon: 74.380,   site: "https://www.jktourism.jk.gov.in" },
+  { name: "Treble Cone",        region: "New Zealand",       lat: -44.600, lon: 169.145,  site: "https://www.treblecone.com" },
+  { name: "The Remarkables",    region: "New Zealand",       lat: -44.983, lon: 168.822,  site: "https://www.theremarkables.co.nz" },
+  { name: "Bariloche",          region: "Argentina",         lat: -41.157, lon: -71.528,  site: "https://www.catedralaltapatagonia.com" },
+  { name: "Las Leñas",          region: "Argentina",         lat: -35.139, lon: -70.290,  site: "https://www.laslenas.com" },
+  { name: "Valle Nevado",       region: "Chile",             lat: -33.348, lon: -70.245,  site: "https://www.vallenevado.com" },
 ];
 
 const GRADE_LABEL = { good: "Great powder", okay: "Decent", poor: "Poor", none: "No data yet" };
@@ -70,11 +70,28 @@ function showStatus(text, kind, retry) {
 
 /* ---------- powder grade ---------- */
 
-function gradeFor(depthCm, snow3Cm) {
-  if (depthCm == null || snow3Cm == null) return "none";
-  if (snow3Cm >= 25 || (depthCm >= 60 && snow3Cm >= 10)) return "good";
-  if (snow3Cm < 5 && depthCm < 20) return "poor";
-  return "okay";
+/* Score = new snow + base depth, then penalties for warm (wet) snow and wind. */
+function gradeInfo(d) {
+  if (!d || d.depthCm == null || d.snow3Cm == null) {
+    return { grade: "none", score: -Infinity, notes: [] };
+  }
+  let score = d.snow3Cm * 1.5 + Math.min(d.depthCm, 100) * 0.3;
+  const notes = [];
+
+  const t = d.tempNow != null ? d.tempNow : d.tMax;
+  if (t != null && t > 1) {
+    score -= Math.min((t - 1) * 3, 15);
+    notes.push(t >= 5 ? "Warm, wet snow lowers the score" : "Mild temps, heavier snow");
+  }
+  if (d.windKmh != null && d.windKmh > 30) {
+    score -= Math.min((d.windKmh - 30) * 0.4, 12);
+    notes.push(d.windKmh >= 55 ? "Strong wind lowers the score" : "Windy — lowers the score");
+  }
+
+  let grade = "okay";
+  if (score >= 32) grade = "good";
+  else if (score < 13.5) grade = "poor";
+  return { grade, score, notes };
 }
 
 /* ---------- markers ---------- */
@@ -89,7 +106,7 @@ const markers = RESORTS.map((r) => {
   });
   const m = L.marker([r.lat, r.lon], { icon, riseOnHover: true }).addTo(map);
   m.bindTooltip(r.name, { direction: "top", offset: [0, -18], className: "pd-tip" });
-  m.bindPopup(makePopup(r, null), { className: "pd-popup", maxWidth: 300 });
+  m.bindPopup(makePopup(r, null), { className: "pd-popup", maxWidth: 320 });
   return m;
 });
 
@@ -104,22 +121,31 @@ function makePopup(r, data) {
 
   wrap.append(h, reg);
 
-  let grade = "none";
   if (data) {
-    grade = gradeFor(data.depthCm, data.snow3Cm);
+    const info = gradeInfo(data);
+    const grade = info.grade;
     const g = document.createElement("span");
     g.className = "pd-grade " + grade;
     g.textContent = GRADE_LABEL[grade];
     wrap.append(g);
 
+    if (info.notes.length) {
+      const why = document.createElement("p");
+      why.className = "pd-why";
+      why.textContent = info.notes.join(" · ");
+      wrap.append(why);
+    }
+
     const cm = (v) => (v == null ? "–" : Math.round(v) + " cm");
     const deg = (v) => (v == null ? "–" : Math.round(v) + "°C");
+    const wind = (v) => (v == null ? "–" : Math.round(v) + " km/h");
     const rows = document.createElement("table");
     rows.className = "pd-rows";
     rows.innerHTML =
       "<tr><td>Snow depth</td><td>" + cm(data.depthCm) + "</td></tr>" +
       "<tr><td>3-day snowfall</td><td>" + cm(data.snow3Cm) + "</td></tr>" +
-      "<tr><td>Max today</td><td>" + deg(data.tMax) + "</td></tr>";
+      "<tr><td>Now</td><td>" + deg(data.tempNow) + " · wind " + wind(data.windKmh) + "</td></tr>" +
+      "<tr><td>Today’s high</td><td>" + deg(data.tMax) + "</td></tr>";
     wrap.append(rows);
 
     const days = document.createElement("div");
@@ -142,6 +168,20 @@ function makePopup(r, data) {
     wrap.append(loading);
   }
 
+  /* Lift status: no free live feed exists, so be honest and link to the resort. */
+  const lift = document.createElement("p");
+  lift.className = "pd-lift";
+  const liftB = document.createElement("b");
+  liftB.textContent = "Lift status: ";
+  lift.append(liftB, document.createTextNode("unavailable, check resort site · "));
+  const a = document.createElement("a");
+  a.href = r.site;
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.textContent = "Resort website ↗";
+  lift.append(a);
+  wrap.append(lift);
+
   const src = document.createElement("p");
   src.className = "pd-src";
   src.textContent = "Live data: Open-Meteo · updated " + (data ? data.updated : "…");
@@ -159,7 +199,8 @@ function fmtSnow(cm) {
 
 /* ---------- data ---------- */
 
-const CACHE_KEY = "powder-day-map-v1";
+const CACHE_KEY = "powder-day-map-v2";
+let latestData = null;
 
 function buildUrl() {
   const lats = RESORTS.map((r) => r.lat).join(",");
@@ -168,6 +209,7 @@ function buildUrl() {
     "https://api.open-meteo.com/v1/forecast" +
     "?latitude=" + lats + "&longitude=" + lons +
     "&hourly=snow_depth" +
+    "&current=temperature_2m,wind_speed_10m" +
     "&daily=snowfall_sum,temperature_2m_max" +
     "&forecast_days=3&timezone=auto&timeformat=unixtime"
   );
@@ -192,9 +234,15 @@ function parseLocation(loc) {
     return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
   };
 
+  const cur = loc.current || {};
+  const tempNow = cur.temperature_2m != null ? cur.temperature_2m : null;
+  const windKmh = cur.wind_speed_10m != null ? cur.wind_speed_10m : null;
+
   return {
     depthCm,
     snow3Cm,
+    tempNow,
+    windKmh,
     tMax: loc.daily.temperature_2m_max[0],
     daily: loc.daily.time.map((t, i) => ({
       date: fmtDate(t),
@@ -238,7 +286,7 @@ async function loadSnow() {
 
   // celebrate the winners
   const best = new Set();
-  data.forEach((d, i) => { if (d && gradeFor(d.depthCm, d.snow3Cm) === "good") best.add(i); });
+  data.forEach((d, i) => { if (d && gradeInfo(d).grade === "good") best.add(i); });
   if (best.size > 0 && best.size <= 4) {
     best.forEach((i) => {
       const el = markers[i].getElement() && markers[i].getElement().querySelector(".pd-marker");
@@ -248,10 +296,11 @@ async function loadSnow() {
 }
 
 function applyData(data) {
+  latestData = data;
   data.forEach((d, i) => {
     if (!d) return;
     const r = RESORTS[i];
-    const grade = gradeFor(d.depthCm, d.snow3Cm);
+    const grade = gradeInfo(d).grade;
     const el = markers[i].getElement() && markers[i].getElement().querySelector(".pd-marker");
     if (el) {
       el.classList.remove("none", "good", "okay", "poor");
@@ -261,6 +310,7 @@ function applyData(data) {
     }
     markers[i].setPopupContent(makePopup(r, d));
   });
+  renderBest(data);
 }
 
 function readCache() {
@@ -276,6 +326,164 @@ function readCache() {
 
 function writeCache(data) {
   try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data })); } catch {}
+}
+
+/* ---------- best in the next 3 days ---------- */
+
+const bestListEl = document.getElementById("best-list");
+const bestNoteEl = document.getElementById("best-note");
+
+function renderBest(data) {
+  bestListEl.innerHTML = "";
+  const ranked = [];
+  (data || []).forEach((d, i) => {
+    if (!d) return;
+    ranked.push({ d, i, info: gradeInfo(d) });
+  });
+  if (!ranked.length) {
+    bestNoteEl.textContent = "Waiting for snow data…";
+    return;
+  }
+  ranked.sort((a, b) => b.info.score - a.info.score);
+  const top = ranked.slice(0, 5);
+
+  bestNoteEl.textContent = "Ranked by new snow, base, warmth & wind";
+
+  top.forEach((item, n) => {
+    const r = RESORTS[item.i];
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "best-card " + item.info.grade;
+    btn.setAttribute("aria-label",
+      "Number " + (n + 1) + ": " + r.name + ", " + GRADE_LABEL[item.info.grade] +
+      ", " + fmtSnow(item.d.snow3Cm) + " in the next three days. Show on map.");
+
+    const rank = document.createElement("span");
+    rank.className = "best-rank";
+    rank.textContent = String(n + 1);
+    rank.setAttribute("aria-hidden", "true");
+
+    const name = document.createElement("span");
+    name.className = "best-name";
+    name.textContent = r.name;
+
+    const region = document.createElement("span");
+    region.className = "best-region";
+    region.textContent = r.region;
+
+    const snow = document.createElement("span");
+    snow.className = "best-snow";
+    const cm = Math.round(item.d.snow3Cm);
+    snow.textContent = cm <= 0 ? "No new snow" : "+" + cm + " cm";
+
+    const grade = document.createElement("span");
+    grade.className = "best-grade";
+    grade.textContent = GRADE_LABEL[item.info.grade];
+
+    btn.append(rank, name, region, snow, grade);
+    btn.addEventListener("click", () => focusResort(item.i));
+    li.append(btn);
+    bestListEl.append(li);
+  });
+}
+
+/* ---------- resort search ---------- */
+
+const searchEl = document.getElementById("search");
+const resultsEl = document.getElementById("search-results");
+
+function normalize(s) {
+  return s.toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[’']/g, "");
+}
+
+function findMatches(query) {
+  const q = normalize(query.trim());
+  if (!q) return [];
+  const starts = [];
+  const contains = [];
+  RESORTS.forEach((r, i) => {
+    const name = normalize(r.name);
+    const region = normalize(r.region);
+    if (name.startsWith(q)) starts.push(i);
+    else if (name.includes(q) || region.includes(q)) contains.push(i);
+  });
+  return starts.concat(contains);
+}
+
+function closeResults() {
+  resultsEl.hidden = true;
+  resultsEl.innerHTML = "";
+  searchEl.setAttribute("aria-expanded", "false");
+}
+
+function showResults() {
+  const idxs = findMatches(searchEl.value);
+  resultsEl.innerHTML = "";
+  if (!idxs.length) {
+    const li = document.createElement("li");
+    li.className = "search-empty";
+    li.textContent = "No resort matches that name.";
+    resultsEl.append(li);
+  } else {
+    idxs.forEach((i) => {
+      const r = RESORTS[i];
+      const li = document.createElement("li");
+      li.setAttribute("role", "option");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const nm = document.createElement("span");
+      nm.className = "search-name";
+      nm.textContent = r.name;
+      const rg = document.createElement("span");
+      rg.className = "search-region";
+      rg.textContent = r.region;
+      btn.append(nm, rg);
+      btn.addEventListener("click", () => selectSearch(i));
+      li.append(btn);
+      resultsEl.append(li);
+    });
+  }
+  resultsEl.hidden = false;
+  searchEl.setAttribute("aria-expanded", "true");
+}
+
+function selectSearch(i) {
+  searchEl.value = RESORTS[i].name;
+  closeResults();
+  searchEl.blur();
+  focusResort(i);
+}
+
+searchEl.addEventListener("input", showResults);
+searchEl.addEventListener("focus", () => { if (searchEl.value.trim()) showResults(); });
+searchEl.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    const idxs = findMatches(searchEl.value);
+    if (idxs.length) selectSearch(idxs[0]);
+  } else if (e.key === "Escape") {
+    closeResults();
+  }
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest || !e.target.closest(".search")) closeResults();
+});
+
+function focusResort(i) {
+  const r = RESORTS[i];
+  const targetZoom = Math.max(map.getZoom(), 6);
+  let opened = false;
+  const open = () => {
+    if (opened) return;
+    opened = true;
+    markers[i].openPopup();
+  };
+  map.once("moveend", open);
+  map.flyTo([r.lat, r.lon], targetZoom, { duration: 1.1 });
+  setTimeout(open, 1500);
 }
 
 loadSnow();
